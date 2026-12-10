@@ -72,7 +72,11 @@ Antes de cada entrega, inclusive após correções do usuário, a skill revisa a
 
 É necessário acesso ao setup e à leitura das publicações do mesmo painel. Se as ferramentas não fornecerem texto associado às tags/temas aplicados, a skill solicita um export autorizado com esses dados; rankings ou nomes de rótulos isolados não bastam para inferir regras.
 
-O resultado é uma proposta inicial, não um gabarito nem uma configuração publicada: inclui o prompt para copiar no campo de instruções customizadas do triagem, a evidência que sustenta as regras e um roteiro de teste. O escopo padrão é só tags e temas, sem resposta pública/privada nem alteração de sentimento/status. Teste primeiro em **curadoria**, com revisão humana: instruções de prompt não são uma trava técnica de publicação.
+O resultado é uma proposta inicial, não um gabarito nem uma configuração publicada: inclui um prompt estruturado como o do Criador de Prompt, casos individuais para cadastrar no laboratório de avaliação e evidências das regras. Cole o prompt no campo de teste da aba Avaliação; ele fica em memória. Os casos são cadastrados manualmente, não importados automaticamente. O escopo padrão é só tags e temas, sem resposta pública/privada nem alteração de sentimento/status.
+
+A skill pergunta se você deseja salvar as regras como rascunho no Criador de Prompt. A opção exige execução local com acesso autorizado ao Supabase da aplicação e confirmação do projeto e cliente; um rascunho existente só é substituído com confirmação específica. Isso não altera o prompt ativo nem cadastra ou executa casos. Sem acesso, a montagem manual continua disponível.
+
+O criador atualmente gera `status: null` nas regras sem status, mas isso pode acionar o status padrão do cliente; o trial usa `"NONE"`. Por isso, se reconstruir o prompt no criador, revise e corrija todas as instruções de status no texto compilado antes de testá-lo. O laboratório também não verifica automaticamente todos os campos de segurança; consulte a [referência do laboratório](./skills/prompt-triagem/references/laboratorio-avaliacao.md). Para interações reais, teste primeiro em **curadoria**, com revisão humana: instruções de prompt não são uma trava técnica de publicação.
 
 O cliente pode revisar e alterar o texto depois na ferramenta. O histórico pode incluir automações e classificações inconsistentes; a skill não promete reproduzir todas as anotações nem medir acurácia sem um teste real.
 

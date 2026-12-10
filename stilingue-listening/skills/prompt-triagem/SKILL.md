@@ -1,6 +1,6 @@
 ---
 name: prompt-triagem
-description: "Cria um prompt inicial para trial do agente de triagem da Stilingue a partir dos últimos seis meses de tags e temas aplicados no painel de um cliente. Use ao pedir prompt de triagem, iniciar um trial ou aprender o padrão de tagueamento/classificação. Oferece modo expresso, com decisões conservadoras da IA, e detalhado, com aprovação interativa de regras e opção Não sei. Analisa histórico real, identifica critérios e exceções e gera texto editável compatível com o triagem. Não ativa o agente, não altera anotações e não substitui auditoria de setup."
+description: "Cria um prompt inicial e casos para o laboratório de avaliação do agente de triagem da Stilingue a partir dos últimos seis meses de tags e temas aplicados no painel. Use ao pedir prompt de triagem, iniciar um trial ou aprender o padrão de classificação. Oferece modo expresso e detalhado com aprovação interativa e opção Não sei. Analisa histórico real, identifica critérios e exceções e gera proposta editável; não ativa o agente nem altera anotações."
 user-invocable: true
 ---
 
@@ -12,7 +12,8 @@ Transforme o padrão de classificação observado no painel em uma **proposta co
 
 1. [Contrato do triagem e molde de prompt](./references/contrato-triagem.md): o que o texto do cliente pode instruir, o que o sistema já faz e como representar tags/temas.
 2. [Análise histórica](./references/analise-historica.md): consultas, amostragem, inferência e revisão.
-3. Consulte uma vez as convenções da [Fundação MCP](../fundacao-mcp/SKILL.md). Leia [Setup](../fundacao-mcp/references/setup.md) e [Warroom](../fundacao-mcp/references/warroom.md) somente nas seções necessárias aos parâmetros usados. Não releia referências já disponíveis no contexto nem carregue skills de relatórios, design ou auditoria que não façam parte do pedido.
+3. [Laboratório de avaliação](./references/laboratorio-avaliacao.md): formato alinhado ao criador, cadastro dos casos e limites de validação.
+4. Consulte uma vez as convenções da [Fundação MCP](../fundacao-mcp/SKILL.md). Leia [Setup](../fundacao-mcp/references/setup.md) e [Warroom](../fundacao-mcp/references/warroom.md) somente nas seções necessárias aos parâmetros usados. Não releia referências já disponíveis no contexto nem carregue skills de relatórios, design ou auditoria que não façam parte do pedido.
 
 As referências locais tornam a skill autocontida quanto às regras do triagem; não exija acesso ao repositório `se-triagem` para usá-la. Se o produto apresentar um contrato diferente, confirme a compatibilidade antes de entregar texto pronto para colar.
 
@@ -33,7 +34,7 @@ As referências locais tornam a skill autocontida quanto às regras do triagem; 
 
 ## Limites obrigatórios
 
-- **Só leitura.** Não crie tags/temas, não anote publicações, não salve configuração nem habilite/processamento do agente. A entrega é um prompt proposto e um roteiro de teste.
+- **Escrita restrita e opcional.** Não crie tags/temas, não anote publicações, não cadastre casos, não altere o prompt ativo nem habilite/processamento do agente. A única escrita permitida por este fluxo é salvar o rascunho estruturado do Criador de Prompt, após confirmação explícita, acesso autorizado ao Supabase e validações descritas na [referência do laboratório](./references/laboratorio-avaliacao.md).
 - **Só o cliente selecionado.** Use o histórico do seu Warroom; nunca Radar ou exemplos de outro cliente como substitutos.
 - **Evidência antes da regra.** Nomes de tags, rankings e temas de maior volume não revelam, sozinhos, critérios de anotação.
 - **Não invente taxonomia ou fatos.** Preserve nomes, acentos, caixa, prefixos e hierarquia confirmados. Não invente IDs, campos de ferramenta, categorias ou contexto faltante.
@@ -65,7 +66,7 @@ Consulte o setup completo antes de perguntar sobre informações que ele já for
 
 O padrão é **tags e temas existentes**, nos últimos seis meses de calendário até a consulta, com inferência qualitativa baseada em comentários públicos de usuários. DMs/inbox e respostas da própria marca ficam fora da amostra de mensagens a classificar. Se o prompt for destinado também a DMs ou a outra superfície, deixe claro que a evidência de comentários públicos não valida automaticamente essa aplicação; pergunte se o usuário quer ampliar a análise ou manter o escopo do trial restrito. Registre qualquer recorte diferente solicitado. Se o trial for limitado a uma marca, canal, grupo ou operação dentro do painel, explicite esse filtro.
 
-Além da escolha de modo e da revisão detalhada, pergunte apenas sobre decisões que os dados não resolvem: seleção ambígua ou escopo operacional incompatível com o texto disponível. Não transforme a skill em um briefing longo.
+Além da escolha de modo, da revisão detalhada e da oferta de salvar o rascunho, pergunte apenas sobre decisões que os dados não resolvem: seleção ambígua ou escopo operacional incompatível com o texto disponível. Não transforme a skill em um briefing longo.
 
 ### 2. Ler seis meses de aplicações reais
 
@@ -123,7 +124,7 @@ O usuário pode mudar para expresso a qualquer momento. Preserve aprovações, c
 
 ### 4. Gerar e revisar o prompt
 
-Use o molde e as regras do [contrato do triagem](./references/contrato-triagem.md), substituindo todos os marcadores por conteúdo confirmado. Não coloque o relatório analítico, contagens ou instruções desta skill dentro do prompt do cliente.
+Use o molde e as regras do [contrato do triagem](./references/contrato-triagem.md), substituindo todos os marcadores por conteúdo confirmado. Organize o texto em seções e blocos de regras alinhados ao criador, conforme o [laboratório](./references/laboratorio-avaliacao.md), sem afirmar que o texto pode ser importado como rascunho estruturado. Não coloque o relatório analítico, contagens ou instruções desta skill dentro do prompt do cliente.
 
 Inclua contexto da marca, critérios por tag/tema, exceções e exemplos curtos quando ajudarem a distinguir fronteiras. Não force um rótulo quando não houver evidência. Inclua o contrato JSON completo: o triagem não o injeta automaticamente. Preserve os valores fixos do trial de classificação e use nomes, não IDs, nos arrays.
 
@@ -141,15 +142,28 @@ Execute o [protocolo de revisão](./references/analise-historica.md#6-verificaç
 4. Refaça a revisão de mesa das regras alteradas e das que dependem delas. Dados e fontes podem ser reutilizados quando ainda aplicáveis; o resultado de uma revisão anterior não valida automaticamente um prompt novo. Diferencie casos já usados de novos casos reservados.
 5. Se restar contradição, corrija e repita a checagem. No detalhado, peça esclarecimento somente se faltar decisão de negócio; no expresso ou após Não sei, retire o trecho ambíguo. Não entregue um bloco pronto para colar com conflito conhecido.
 
+#### Casos cadastráveis no laboratório
+
+Gere, fora do prompt, casos individuais prontos para preencher em **Novo teste**, conforme os campos e a semântica da [referência do laboratório](./references/laboratorio-avaliacao.md). Cubra aplicação e fronteira/abstenção das regras incluídas, ausência de correspondência, múltiplas classificações quando cabíveis e contexto disponível versus ausente. Se não houver suporte para um caso, declare a lacuna em vez de inventar um gabarito. Os casos devem ser sintéticos, sem dados pessoais, coerentes com a versão final do prompt e com os exemplos reservados para revisão; não os apresente como execução real ou gabarito aprovado pelo cliente.
+
+Confira integralmente as expectativas dos dois arrays, mesmo quando o caso se destinar a uma única regra. Identifique campos que o laboratório não consegue validar e peça conferência manual da saída bruta. Após alteração de critérios, atualize também os casos e suas expectativas afetados.
+
+#### Oferta obrigatória de salvar o rascunho
+
+Após revisar a versão final das regras, pergunte sempre se o usuário deseja salvá-las como rascunho estruturado no Criador de Prompt. Informe que essa opção exige executar a skill **localmente**, com acesso autorizado ao Supabase da aplicação; o banco pode ser local ou remoto, desde que o ambiente e o projeto sejam identificados e confirmados. Salvar o rascunho não altera o prompt ativo, não cadastra casos e não executa testes.
+
+Use a ferramenta de perguntas disponível. Se não houver, apresente a pergunta e aguarde. Somente uma resposta afirmativa explícita autoriza prosseguir; se o usuário recusar, não escreva e entregue a opção manual; se cancelar, interrompa o fluxo. Se o acesso local não estiver disponível, peça que execute a skill localmente e configure o acesso por um mecanismo seguro; não solicite credenciais no chat. Siga os controles de destino, compatibilidade, conflito e verificação da [referência do laboratório](./references/laboratorio-avaliacao.md). Se o usuário alterar as regras depois, não salve novamente sem nova confirmação.
+
 ### 5. Entregar para o trial
 
-Na primeira entrega ou quando solicitada a versão integral, entregue em português, nesta ordem. Em ajustes posteriores, use apenas alterações, verificações afetadas e novas ressalvas; não repita as cinco seções sem necessidade.
+Na primeira entrega ou quando solicitada a versão integral, entregue em português, nesta ordem. Em ajustes posteriores, use apenas alterações, casos e verificações afetados e novas ressalvas; não repita as seções sem necessidade.
 
 1. **Resumo da base:** modo, painel pelo nome, Warroom, datas/fuso, filtros (incluindo comentários públicos e exclusão de DMs), cobertura real, totais disponíveis, publicações únicas e grupos de textos independentes inspecionados. Diferencie universo de amostra; se não medir independência, declare isso. Separe agregados gerais de métricas filtradas para comentários. Inclua o resumo operacional de consultas, sem estimar créditos.
 2. **Padrão identificado:** resumo curto das regras e ressalvas, sem duplicar o catálogo de critérios que estará no prompt. Mantenha no registro da sessão a origem e a decisão por regra; destaque no relatório definições do usuário, divergências, correções e Não sei. No expresso, informe “sem aprovação humana”. Agrupe rótulos fora do escopo por motivo, preservando seus nomes; não os descreva como analisados qualitativamente quando não foram.
-3. **Prompt inicial — copiar para a ferramenta:** um único bloco de texto, autocontido, sem marcadores pendentes, credenciais, métricas de auditoria ou dependências dos arquivos desta skill.
-4. **Como testar e ajustar:** selecionar e conferir o modo curadoria na ferramenta antes de aplicar em lote pequeno e controlado, com revisão humana; incluir casos comuns, sem correspondência, rótulos vizinhos e múltiplas classificações. Conferir também o JSON e os campos de não resposta/não alteração. Revisar falsos positivos/omissões e ajustar os critérios antes de ampliar. Não execute esse processamento por conta própria.
-5. **Trilha de evidências:** síntese de fontes, amostragem, exemplos minimizados com identificador/data e link somente quando retornado, limitações e pendências, sem repetir o resumo da base. Mostre o balanço da revisão de consistência e os casos corrigidos ou limitados; deixe a matriz completa disponível na sessão para consulta sob demanda. Ao revisar uma entrega anterior, diga quais regras mudaram, quais verificações foram refeitas e se houve novas consultas. Não apresente revisão não realizada como concluída.
+3. **Prompt inicial — copiar para Avaliação:** um único bloco autocontido, estruturado como o prompt compilado pelo criador, sem marcadores pendentes, credenciais, métricas de auditoria ou dependências dos arquivos desta skill.
+4. **Casos de teste para cadastro:** entradas e expectativas individuais para o laboratório, com os campos e ressalvas da referência. São propostas para cadastro manual, não testes já executados. Informe separadamente se o rascunho de regras foi salvo e verificado, recusado ou ficou pendente por falta de acesso.
+5. **Como testar e ajustar:** orientar a colar o prompt de teste em memória, cadastrar os casos e executá-los no laboratório; conferir manualmente a saída bruta onde a avaliação não oferece asserção. Para uso posterior em interações reais, selecionar e conferir curadoria antes de um lote pequeno com revisão humana. Revisar falsos positivos/omissões e ajustar antes de ampliar. Não execute esse processamento por conta própria.
+6. **Trilha de evidências:** síntese de fontes, amostragem, exemplos minimizados com identificador/data e link somente quando retornado, limitações e pendências, sem repetir o resumo da base. Mostre o balanço da revisão de consistência e os casos corrigidos ou limitados; deixe a matriz completa disponível na sessão para consulta sob demanda. Ao revisar uma entrega anterior, diga quais regras mudaram, quais verificações foram refeitas e se houve novas consultas. Não apresente revisão não realizada como concluída.
 
 Fora do bloco de prompt, prefira tópicos curtos e tabelas de exceções. Não imprima a matriz inteira de evidências, os retornos brutos ou uma justificativa repetida para cada regra estável. Economia de apresentação não dispensa executar e registrar a revisão.
 
@@ -168,6 +182,8 @@ Marque o resultado como **“proposta inicial para trial, editável pelo cliente
 - [ ] Revisão da versão atual registrada, sem herdar validação de uma versão anterior.
 - [ ] Consultas e evidências reutilizadas sem repetir coleta por rodada; relatório sem duplicar o prompt.
 - [ ] JSON completo com nomes literais de tags/temas, sem resposta pública/privada nem alteração de sentimento/status.
+- [ ] Prompt e casos coerentes e cadastráveis no laboratório; limitações de `NONE`, campos não verificáveis e importação explicitadas.
 - [ ] Prompt pronto para copiar, sem placeholders nem dados pessoais.
 - [ ] Revisão de mesa não apresentada como acurácia ou teste real.
-- [ ] Nenhuma anotação, configuração ou ativação executada.
+- [ ] Oferta de salvar o rascunho realizada; nenhuma escrita sem confirmação e verificação do destino.
+- [ ] Nenhuma anotação, alteração do prompt ativo, cadastro de casos ou ativação executada.
